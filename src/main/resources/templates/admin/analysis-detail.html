@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Extracted Questions</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Extracted Questions</h1>
+    <p class="nav"><a th:href="@{/admin/analysis}">&larr; Back to extraction list</a></p>
+
+    <p>
+        <strong th:text="${paper.subject.subjectCode + ' - ' + paper.subject.subjectName}"></strong><br>
+        <span th:text="${paper.examYear + ' ' + paper.examSession + ' | ' + paper.originalFilename}"></span><br>
+        Status: <span th:class="${'badge ' + paper.extractionStatus.name().toLowerCase()}"
+                      th:text="${paper.extractionStatus}"></span>
+    </p>
+    <p>
+        <a th:href="@{/papers/{id}/file(id=${paper.id})}" target="_blank" rel="noopener">Open PDF</a> |
+        <a th:href="@{/admin/analysis/{id}/raw(id=${paper.id})}" target="_blank" rel="noopener">Raw text</a>
+    </p>
+
+    <table>
+        <thead>
+            <tr><th>#</th><th>Q</th><th>Module</th><th>Marks</th><th>Page</th><th>Question text</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="q : ${questions}">
+                <td th:text="${q.sequenceNo}"></td>
+                <td th:text="${q.questionLabel}"></td>
+                <td th:text="${q.moduleNumber ?: '-'}"></td>
+                <td th:text="${q.marks ?: '-'}"></td>
+                <td th:text="${q.pageNumber}"></td>
+                <td th:text="${q.questionText}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(questions)}">
+                <td colspan="6">No questions extracted for this paper.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

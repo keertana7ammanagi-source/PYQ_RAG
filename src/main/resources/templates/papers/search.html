@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Search Question Papers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Search Question Papers</h1>
+    <p class="nav">
+        <a th:href="@{/home}">&larr; Dashboard</a>
+        <a th:href="@{/papers/upload}">Upload a paper</a>
+    </p>
+
+    <form th:action="@{/papers/search}" method="get">
+        <div class="inline">
+            <div>
+                <label for="f_scheme">Scheme</label>
+                <select id="f_scheme" name="schemeId">
+                    <option value="">All</option>
+                    <option th:each="s : ${schemes}" th:value="${s.id}" th:text="${s.name}"
+                            th:selected="${s.id == selSchemeId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_branch">Branch</label>
+                <select id="f_branch" name="branchId">
+                    <option value="">All</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.code}"
+                            th:selected="${b.id == selBranchId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_sem">Semester</label>
+                <select id="f_sem" name="semesterId">
+                    <option value="">All</option>
+                    <option th:each="sem : ${semesters}" th:value="${sem.id}" th:text="${sem.semesterNumber}"
+                            th:selected="${sem.id == selSemesterId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_code">Subject code</label>
+                <input type="text" id="f_code" name="subjectCode" th:value="${selSubjectCode}"
+                       placeholder="e.g. BCS401">
+            </div>
+            <div>
+                <label for="f_year">Exam year</label>
+                <input type="number" id="f_year" name="examYear" th:value="${selExamYear}" min="2010">
+            </div>
+        </div>
+        <button type="submit">Search</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th><th>Subject</th><th>Scheme / Branch / Sem</th><th>Year</th><th>Session</th><th>Open</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${papers}">
+                <td th:text="${p.subject.subjectCode}"></td>
+                <td th:text="${p.subject.subjectName}"></td>
+                <td th:text="${p.subject.scheme.name + ' / ' + p.subject.branch.code + ' / Sem ' + p.subject.semester.semesterNumber}"></td>
+                <td th:text="${p.examYear}"></td>
+                <td th:text="${p.examSession}"></td>
+                <td>
+                    <a th:href="@{/papers/{id}/file(id=${p.id})}" target="_blank" rel="noopener">View</a> |
+                    <a th:href="@{/papers/{id}/file(id=${p.id},download=true)}">Download</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(papers)}">
+                <td colspan="6">No approved papers found.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

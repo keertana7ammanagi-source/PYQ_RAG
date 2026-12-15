@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Question Papers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Review Question Papers</h1>
+    <p class="nav"><a th:href="@{/admin/dashboard}">&larr; Dashboard</a></p>
+
+    <p class="msg success" th:if="${success}" th:text="${success}"></p>
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+
+    <p class="tabs">
+        <a th:each="st : ${statuses}"
+           th:href="@{/admin/papers(status=${st})}"
+           th:text="${st}"
+           th:classappend="${st == selectedStatus} ? 'active'"></a>
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th><th>Scheme / Branch / Sem</th><th>Exam</th><th>File</th>
+                <th>Uploaded by</th><th>Uploaded</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${papers}">
+                <td th:text="${p.subject.subjectCode + ' - ' + p.subject.subjectName}"></td>
+                <td th:text="${p.subject.scheme.name + ' / ' + p.subject.branch.code + ' / Sem ' + p.subject.semester.semesterNumber}"></td>
+                <td th:text="${p.examYear + ' ' + p.examSession}"></td>
+                <td>
+                    <a th:href="@{/papers/{id}/file(id=${p.id})}" target="_blank" rel="noopener"
+                       th:text="${p.originalFilename}"></a><br>
+                    <small th:text="${#numbers.formatDecimal(p.fileSize / 1048576.0, 1, 2) + ' MB'}"></small>
+                </td>
+                <td>
+                    <span th:text="${p.uploadedBy.fullName}"></span><br>
+                    <small th:text="${p.uploadedBy.email}"></small>
+                </td>
+                <td th:text="${#temporals.format(p.uploadedAt, 'dd MMM yyyy HH:mm')}"></td>
+                <td class="actions">
+                    <form th:if="${p.approvalStatus.name() != 'APPROVED'}"
+                          th:action="@{/admin/papers/{id}/approve(id=${p.id})}" method="post">
+                        <input type="hidden" name="view" th:value="${selectedStatus}">
+                        <button type="submit" class="ok">Approve</button>
+                    </form>
+                    <form th:if="${p.approvalStatus.name() != 'REJECTED'}"
+                          th:action="@{/admin/papers/{id}/reject(id=${p.id})}" method="post">
+                        <input type="hidden" name="view" th:value="${selectedStatus}">
+                        <button type="submit" class="danger">Reject</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(papers)}">
+                <td colspan="7">No papers in this list.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

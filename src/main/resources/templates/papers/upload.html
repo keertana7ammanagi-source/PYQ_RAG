@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Question Paper</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Upload Question Paper</h1>
+    <p class="nav">
+        <a th:href="@{/home}">&larr; Dashboard</a>
+        <a th:href="@{/papers/my}">My uploads</a>
+    </p>
+
+    <p class="msg error" th:if="${param.tooLarge}">The file is too large. The maximum size is 20 MB.</p>
+
+    <form th:action="@{/papers/upload}" th:object="${paperUploadForm}" method="post"
+          enctype="multipart/form-data">
+
+        <p class="msg error" th:if="${#fields.hasGlobalErrors()}"
+           th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+
+        <div class="inline">
+            <div>
+                <label for="schemeId">Scheme</label>
+                <select id="schemeId" th:field="*{schemeId}">
+                    <option value="">-- select --</option>
+                    <option th:each="s : ${schemes}" th:value="${s.id}" th:text="${s.name}"></option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('schemeId')}" th:errors="*{schemeId}"></p>
+            </div>
+            <div>
+                <label for="branchId">Branch</label>
+                <select id="branchId" th:field="*{branchId}">
+                    <option value="">-- select --</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.code}"></option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('branchId')}" th:errors="*{branchId}"></p>
+            </div>
+            <div>
+                <label for="semesterId">Semester</label>
+                <select id="semesterId" th:field="*{semesterId}">
+                    <option value="">-- select --</option>
+                    <option th:each="sem : ${semesters}" th:value="${sem.id}" th:text="${sem.semesterNumber}"></option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('semesterId')}" th:errors="*{semesterId}"></p>
+            </div>
+        </div>
+
+        <div class="inline">
+            <div>
+                <label for="subjectCode">Subject code</label>
+                <input type="text" id="subjectCode" th:field="*{subjectCode}" placeholder="e.g. BCS401">
+                <p class="field-error" th:if="${#fields.hasErrors('subjectCode')}" th:errors="*{subjectCode}"></p>
+            </div>
+            <div>
+                <label for="examYear">Exam year</label>
+                <input type="number" id="examYear" th:field="*{examYear}" min="2010" placeholder="e.g. 2024">
+                <p class="field-error" th:if="${#fields.hasErrors('examYear')}" th:errors="*{examYear}"></p>
+            </div>
+            <div>
+                <label for="examSession">Exam session</label>
+                <select id="examSession" th:field="*{examSession}">
+                    <option value="">-- select --</option>
+                    <option th:each="se : ${sessions}" th:value="${se}" th:text="${se}"></option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('examSession')}" th:errors="*{examSession}"></p>
+            </div>
+        </div>
+
+        <label for="file">Question paper (PDF, max 20 MB)</label>
+        <input type="file" id="file" name="file" accept="application/pdf,.pdf">
+        <p class="field-error" th:if="${#fields.hasErrors('file')}" th:errors="*{file}"></p>
+
+        <button type="submit">Upload</button>
+    </form>
+</div>
+</body>
+</html>

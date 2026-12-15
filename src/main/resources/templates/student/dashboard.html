@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wide">
+    <h1>Student Dashboard</h1>
+    <p>Welcome, <strong th:text="${fullName}">Student</strong>!</p>
+
+    <p><a th:href="@{/papers/search}">Search question papers</a></p>
+    <p><a th:href="@{/papers/upload}">Upload a question paper</a></p>
+    <p><a th:href="@{/papers/my}">My uploads</a></p>
+    <p>Important question analysis and study material search will appear here in later milestones.</p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</div>
+</body>
+</html>

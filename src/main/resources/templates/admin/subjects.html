@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Subjects</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Manage Subjects</h1>
+    <p class="nav"><a th:href="@{/admin/dashboard}">&larr; Back to dashboard</a></p>
+
+    <p class="msg success" th:if="${success}" th:text="${success}"></p>
+
+    <!-- ADD SUBJECT FORM -->
+    <h2>Add a subject</h2>
+    <form th:action="@{/admin/subjects}" th:object="${subjectForm}" method="post">
+        <div class="inline">
+            <div>
+                <label for="schemeId">Scheme</label>
+                <select id="schemeId" th:field="*{schemeId}">
+                    <option value="">-- select --</option>
+                    <option th:each="s : ${schemes}" th:value="${s.id}" th:text="${s.name}"></option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('schemeId')}" th:errors="*{schemeId}"></p>
+            </div>
+            <div>
+                <label for="branchId">Branch</label>
+                <select id="branchId" th:field="*{branchId}">
+                    <option value="">-- select --</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.code}"></option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('branchId')}" th:errors="*{branchId}"></p>
+            </div>
+            <div>
+                <label for="semesterId">Semester</label>
+                <select id="semesterId" th:field="*{semesterId}">
+                    <option value="">-- select --</option>
+                    <option th:each="sem : ${semesters}" th:value="${sem.id}" th:text="${sem.semesterNumber}"></option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('semesterId')}" th:errors="*{semesterId}"></p>
+            </div>
+        </div>
+
+        <div class="inline">
+            <div>
+                <label for="subjectCode">Subject code</label>
+                <input type="text" id="subjectCode" th:field="*{subjectCode}" placeholder="e.g. BCS401">
+                <p class="field-error" th:if="${#fields.hasErrors('subjectCode')}" th:errors="*{subjectCode}"></p>
+            </div>
+            <div>
+                <label for="subjectName">Subject name</label>
+                <input type="text" id="subjectName" th:field="*{subjectName}">
+                <p class="field-error" th:if="${#fields.hasErrors('subjectName')}" th:errors="*{subjectName}"></p>
+            </div>
+        </div>
+
+        <button type="submit">Add subject</button>
+    </form>
+
+    <!-- FILTER -->
+    <h2>Existing subjects</h2>
+    <form th:action="@{/admin/subjects}" method="get">
+        <div class="inline">
+            <div>
+                <label for="f_scheme">Scheme</label>
+                <select id="f_scheme" name="schemeId">
+                    <option value="">All</option>
+                    <option th:each="s : ${schemes}" th:value="${s.id}" th:text="${s.name}"
+                            th:selected="${s.id == selSchemeId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_branch">Branch</label>
+                <select id="f_branch" name="branchId">
+                    <option value="">All</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.code}"
+                            th:selected="${b.id == selBranchId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_sem">Semester</label>
+                <select id="f_sem" name="semesterId">
+                    <option value="">All</option>
+                    <option th:each="sem : ${semesters}" th:value="${sem.id}" th:text="${sem.semesterNumber}"
+                            th:selected="${sem.id == selSemesterId}"></option>
+                </select>
+            </div>
+        </div>
+        <button type="submit">Filter</button>
+    </form>
+
+    <!-- TABLE -->
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th><th>Name</th><th>Scheme</th><th>Branch</th><th>Sem</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="sub : ${subjects}">
+                <td th:text="${sub.subjectCode}"></td>
+                <td th:text="${sub.subjectName}"></td>
+                <td th:text="${sub.scheme.name}"></td>
+                <td th:text="${sub.branch.code}"></td>
+                <td th:text="${sub.semester.semesterNumber}"></td>
+                <td>
+                    <form th:action="@{/admin/subjects/{id}/delete(id=${sub.id})}" method="post"
+                          onsubmit="return confirm('Delete this subject?');">
+                        <button type="submit" class="danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(subjects)}">
+                <td colspan="6">No subjects found.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

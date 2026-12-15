@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wide">
+    <h1>Admin Dashboard</h1>
+    <p>Welcome, <strong th:text="${fullName}">Admin</strong>!</p>
+
+    <p><a th:href="@{/admin/papers}">Review uploaded papers</a></p>
+    <p><a th:href="@{/admin/analysis}">Question extraction</a></p>
+    <p><a th:href="@{/admin/subjects}">Manage Subjects</a></p>
+    <p><a th:href="@{/papers/search}">Search question papers</a></p>
+    <p><a th:href="@{/papers/upload}">Upload a question paper</a></p>
+    <p><a th:href="@{/papers/my}">My uploads</a></p>
+    <p>Study material upload will appear here in a later milestone.</p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</div>
+</body>
+</html>

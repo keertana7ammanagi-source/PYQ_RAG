@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Uploads</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>My Uploads</h1>
+    <p class="nav">
+        <a th:href="@{/home}">&larr; Dashboard</a>
+        <a th:href="@{/papers/upload}">Upload another paper</a>
+    </p>
+
+    <p class="msg success" th:if="${success}" th:text="${success}"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th><th>Year</th><th>Session</th><th>File</th><th>Status</th><th>Uploaded</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${papers}">
+                <td th:text="${p.subject.subjectCode + ' - ' + p.subject.subjectName}"></td>
+                <td th:text="${p.examYear}"></td>
+                <td th:text="${p.examSession}"></td>
+                <td th:text="${p.originalFilename}"></td>
+                <td><span th:class="${'badge ' + p.approvalStatus.name().toLowerCase()}"
+                          th:text="${p.approvalStatus}"></span></td>
+                <td th:text="${#temporals.format(p.uploadedAt, 'dd MMM yyyy HH:mm')}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(papers)}">
+                <td colspan="6">You have not uploaded any papers yet.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

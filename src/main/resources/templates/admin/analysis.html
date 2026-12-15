@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Question Extraction</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Question Extraction</h1>
+    <p class="nav"><a th:href="@{/admin/dashboard}">&larr; Dashboard</a></p>
+
+    <p class="msg success" th:if="${success}" th:text="${success}"></p>
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+
+    <p>Only approved papers are listed. Extraction reads the PDF text and splits it into questions.</p>
+
+    <form th:action="@{/admin/analysis/extract-all}" method="post">
+        <button type="submit">Extract all papers not yet extracted</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th><th>Scheme / Branch / Sem</th><th>Exam</th>
+                <th>Extraction</th><th>Questions</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${papers}">
+                <td th:text="${p.subject.subjectCode + ' - ' + p.subject.subjectName}"></td>
+                <td th:text="${p.subject.scheme.name + ' / ' + p.subject.branch.code + ' / Sem ' + p.subject.semester.semesterNumber}"></td>
+                <td th:text="${p.examYear + ' ' + p.examSession}"></td>
+                <td><span th:class="${'badge ' + p.extractionStatus.name().toLowerCase()}"
+                          th:text="${p.extractionStatus}"></span></td>
+                <td th:text="${counts[p.id] ?: 0}"></td>
+                <td class="actions">
+                    <form th:action="@{/admin/analysis/{id}/extract(id=${p.id})}" method="post">
+                        <button type="submit" class="ok"
+                                th:text="${p.extractionStatus.name() == 'NOT_STARTED'} ? 'Extract' : 'Re-extract'">Extract</button>
+                    </form>
+                    <a th:href="@{/admin/analysis/{id}(id=${p.id})}">View questions</a> |
+                    <a th:href="@{/admin/analysis/{id}/raw(id=${p.id})}" target="_blank" rel="noopener">Raw text</a> |
+                    <a th:href="@{/papers/{id}/file(id=${p.id})}" target="_blank" rel="noopener">PDF</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(papers)}">
+                <td colspan="6">No approved papers yet.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
