@@ -7,7 +7,12 @@ import java.util.regex.Pattern;
 
 public final class QuestionSegmenter {
 
-    // "Q.01 a. text", "Q.01 a text", "Q1 a) text"  (starts with Q: the dot after the letter is optional)
+    // Bloom levels such as "L2" or "L1,L2,L3"
+    private static final String LEVELS = "L[1-6](?:\\s*,\\s*L[1-6])*";
+    // Course outcomes such as "CO1", "1" or "2, 3"
+    private static final String COS = "(?:CO?\\s*)?[1-9](?:\\s*,\\s*(?:CO?\\s*)?[1-9])*";
+
+    // "Q.01 a. text", "Q.01 a text", "Q. 03 a text", "Q.01 a" (text on the next lines)
     private static final Pattern Q_MAIN_AND_SUB = Pattern.compile(
             "^Q\\.?\\s*0?(\\d{1,2})\\s*[.)]?\\s*([a-zA-Z])\\s*[.)]?(?:\\s+(.*))?$",
             Pattern.CASE_INSENSITIVE);
@@ -24,10 +29,10 @@ public final class QuestionSegmenter {
     private static final Pattern SUB_WITH_DELIMITER = Pattern.compile(
             "^([a-zA-Z])\\s*[.)](?:\\s+(.*))?$");
 
-    // "b text"  (lowercase letter, then a space)
-    private static final Pattern SUB_PLAIN = Pattern.compile("^([a-z])\\s+(.+)$");
+    // "b text", or just "b" on its own line (lowercase letter)
+    private static final Pattern SUB_PLAIN = Pattern.compile("^([a-z])(?:\\s+(.*))?$");
 
-    // "Module-1", "Module 2", "Module \u2013 3 M L C", "Module-1 Taxonomy COs Marks"
+    // "Module-1", "Module -1", "Module \u2013 3 M L C", "Module-1 Taxonomy COs Marks"
     private static final Pattern MODULE = Pattern.compile(
             "^Module\\s*[-\u2013\u2014:.]?\\s*(\\d)\\b.*$", Pattern.CASE_INSENSITIVE);
 
@@ -36,12 +41,12 @@ public final class QuestionSegmenter {
             "[\\(\\[]\\s*(\\d{1,2})\\s*Marks?\\s*[\\)\\]]", Pattern.CASE_INSENSITIVE);
 
     // Table columns at the end of a line.
-    // Level, outcome, marks:  "... L1 CO1 10"
+    // Level, outcome, marks:  "L1 CO1 10", "L2 3 10", "L1,L2 1, 2 7"
     private static final Pattern TAIL_LEVEL_CO_MARKS = Pattern.compile(
-            "\\bL[1-6]\\s+CO?\\s*[1-9]\\s+(\\d{1,3})\\s*$", Pattern.CASE_INSENSITIVE);
-    // Marks, level, outcome:  "... 10 L2 CO1"
+            "\\b" + LEVELS + "\\s+" + COS + "\\s+(\\d{1,3})\\s*$", Pattern.CASE_INSENSITIVE);
+    // Marks, level, outcome:  "10 L2 CO1"
     private static final Pattern TAIL_MARKS_LEVEL_CO = Pattern.compile(
-            "\\b(\\d{1,3})\\s+L[1-6]\\s+CO?\\s*[1-9]\\s*$", Pattern.CASE_INSENSITIVE);
+            "\\b(\\d{1,3})\\s+" + LEVELS + "\\s+" + COS + "\\s*$", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern PAGE_NUMBER = Pattern.compile(
             "^(page\\s*)?\\d{1,3}(\\s*of\\s*\\d{1,3})?$", Pattern.CASE_INSENSITIVE);
@@ -72,7 +77,7 @@ public final class QuestionSegmenter {
         final StringBuilder text = new StringBuilder();
     }
 
-    // A recognised question start: question number, sub-part letter, and the text after it
+    // A recognised question start: question number, sub-part letter, and the text after it (may be null)
     private record Start(int main, char sub, String text) { }
 
     public static List<ParsedQuestion> segment(List<PageText> pages, String subjectCode) {
@@ -203,7 +208,7 @@ public final class QuestionSegmenter {
     }
 
     // A sub-part line is accepted only if its letter is the NEXT expected one (a, then b, then c...).
-    // This stops lines such as "e.g. ..." or "A river..." from being taken as questions.
+    // This stops lines such as "e.g. ..." or an inner list "a. b. c." from being taken as questions.
     private static Start matchSubOnly(String line, int main, char lastSub) {
         if (main == 0) {
             return null;
@@ -241,11 +246,13 @@ public final class QuestionSegmenter {
         StringBuilder sb = draft.text;
         if (sb.length() > 0) {
             char last = sb.charAt(sb.length() - 1);
-            if (last == '-' && Character.isLowerCase(piece.charAt(0))) {
-                sb.setLength(sb.length() - 1);   // join a word split across lines: "con-" + "quer"
-            } else {
-                sb.append(' ');
+            char first = piece.charAt(0);
+            if (last == '-' && Character.isLowerCase(first)) {
+                sb.setLength(sb.length() - 1);   // "con-" + "quer" -> "conquer"
+            } else if (last != '-' || !Character.isDigit(first)) {
+                sb.append(' ');                  // normal case: a space between lines
             }
+            // else: "Divisor-" + "1011." -> "Divisor-1011." (keep the hyphen, no space)
         }
         sb.append(piece);
     }

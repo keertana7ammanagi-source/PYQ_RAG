@@ -6,6 +6,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class QuestionSegmenterTest {
@@ -70,7 +71,7 @@ class QuestionSegmenterTest {
             "attained by every bit of questions.",
             "Page 02 of 02");
 
-    // Real layout: BCS502. Marks come before the level and outcome.
+    // Real layout: BCS502 (first paper). Marks come before the level and outcome.
     private static final String BCS502_PAGE1 = String.join("\n",
             "USN",
             "BCS502",
@@ -86,6 +87,68 @@ class QuestionSegmenterTest {
             "Q.2 a. Explain in detail the guided and unguided Media transmission with suitable 12 L2 CO1",
             "diagram.",
             " b. Describe the working of Datagram network with suitable sketches 08 L2 CO1");
+
+    // Real layout: BCS515C. Level, outcome (a plain number) and marks come right after "Q.01 a",
+    // and the question text starts on the next line.
+    private static final String BCS515C_PAGE1 = String.join("\n",
+            "BCS515C",
+            "Model Question Paper-2 with effect from 2022(CBCS Scheme)",
+            "USN",
+            "Fifth Semester B. Tech Degree Examination",
+            "UNIX System Programming",
+            "TIME: 03 Hours Max.Marks:100",
+            "Note: Answer any FIVE full questions, choosing at least ONE question from each MODULE",
+            "*Bloom\u2019s COs",
+            "Module-1 Taxonomy Marks",
+            "Level",
+            "Q.01 a L1 1 10",
+            "With the example, explain the following commands. i)man ii)pwd iii)od",
+            "iv) cal v)date",
+            " b L2 1 10",
+            "With a neat diagram, explain the kernel and shell relationship in UNIX",
+            "operating System.",
+            "OR",
+            "Q.02 a L2 1 10",
+            "Explain the salient features of Unix Operating System",
+            "Module-3",
+            "Q.05 a Explain the following functions with their prototypes and examples: L2 3 10",
+            "i) mkdir() ii) rmdir() iii)fcntl()",
+            " b L2 3 10",
+            "Discuss the various UNIX system implementation.");
+
+    // Real layout: BCS502 (second paper). Levels and outcomes are comma lists: "L1,L2 1, 2 7".
+    private static final String BCS502B_PAGE1 = String.join("\n",
+            "BCS502",
+            "Model Question Paper-1 with effect from 2022-23 (CBCS Scheme)",
+            "USN",
+            "Fifth Semester B.E. Degree Examination",
+            "Subject Title:Computer Networks",
+            "TIME: 03 Hours Max. Marks: 100",
+            "Note: 01. Answer any FIVE full questions, choosing at least ONE question from each MODULE.",
+            "*Bloom\u2019s",
+            "Module -1 Taxonomy COs Marks",
+            "Level",
+            "Q.01 a Describe the operation of connectionless packet-switched network",
+            "L1,L2 1, 2 7",
+            "with the help of neat diagram.",
+            " b Describe TCP/IP reference model with diagram? L1,L2 1, 2 7",
+            " c Compare OSI and TCP/IP Models. What are the reasons for OSI",
+            "L1,L2 1, 2 6",
+            "model to fail?",
+            "OR",
+            "Q. 03 a Solve using Cyclic Redundancy Check. Dataword:1001, Divisor-",
+            "L1,L2,L3 2, 3 7",
+            "1011.",
+            "Q. 05 a Explain classful addressing system with a neat diagram. L1,L2,L3 2, 3 7",
+            " b Show, how to form the least cost tree using Dijkstra Algorithm with",
+            "L1,L2,L3 2, 3 7",
+            "an example.",
+            " c An ISP is granted the block 16.12.64.0/20. The ISP needs to allocate L1,L2,L3 2, 3 6",
+            "addresses for 8 organizations, each with 256 addresses.",
+            "a. Find the number and range of addresses in the ISP block.",
+            "b. Find the range of addresses for each organization.",
+            "c. Show the outline of the address distribution.",
+            "Page 01 of 02");
 
     @Test
     void splitsSubQuestionsAndReadsMarksAndModules() {
@@ -212,5 +275,66 @@ class QuestionSegmenterTest {
         assertEquals(Integer.valueOf(12), questions.get(2).marks());
         assertEquals(Integer.valueOf(8), questions.get(3).marks());
         assertEquals(Integer.valueOf(1), questions.get(3).moduleNumber());
+    }
+
+    @Test
+    void readsMarksColumnsThatComeBeforeTheQuestionText() {
+        List<ParsedQuestion> questions =
+                QuestionSegmenter.segment(List.of(new PageText(1, BCS515C_PAGE1)), "BCS515C");
+
+        assertEquals(5, questions.size());
+
+        ParsedQuestion first = questions.get(0);
+        assertEquals("1a", first.label());
+        assertEquals("With the example, explain the following commands. i)man ii)pwd iii)od iv) cal v)date",
+                first.text());
+        assertEquals(Integer.valueOf(10), first.marks());
+        assertEquals(Integer.valueOf(1), first.moduleNumber());
+        assertFalse(first.text().contains("L1"));
+
+        assertEquals("1b", questions.get(1).label());
+        assertEquals("With a neat diagram, explain the kernel and shell relationship in UNIX operating System.",
+                questions.get(1).text());
+        assertEquals(Integer.valueOf(10), questions.get(1).marks());
+
+        assertEquals("2a", questions.get(2).label());
+        assertEquals(Integer.valueOf(10), questions.get(2).marks());
+
+        ParsedQuestion fifthA = questions.get(3);
+        assertEquals("5a", fifthA.label());
+        assertEquals("Explain the following functions with their prototypes and examples: i) mkdir() ii) rmdir() iii)fcntl()",
+                fifthA.text());
+        assertEquals(Integer.valueOf(3), fifthA.moduleNumber());
+
+        assertEquals("5b", questions.get(4).label());
+        assertEquals("Discuss the various UNIX system implementation.", questions.get(4).text());
+    }
+
+    @Test
+    void readsCommaSeparatedLevelsAndOutcomesAndKeepsInnerLists() {
+        List<ParsedQuestion> questions =
+                QuestionSegmenter.segment(List.of(new PageText(1, BCS502B_PAGE1)), "BCS502");
+
+        List<String> labels = questions.stream().map(ParsedQuestion::label).toList();
+        assertEquals(List.of("1a", "1b", "1c", "3a", "5a", "5b", "5c"), labels);
+        questions.forEach(q -> assertNotNull(q.marks()));
+
+        assertEquals("Describe the operation of connectionless packet-switched network with the help of neat diagram.",
+                questions.get(0).text());
+        assertEquals(Integer.valueOf(7), questions.get(0).marks());
+        assertEquals(Integer.valueOf(1), questions.get(0).moduleNumber());
+
+        assertEquals("Describe TCP/IP reference model with diagram?", questions.get(1).text());
+        assertEquals(Integer.valueOf(6), questions.get(2).marks());
+
+        // A number after a line-ending hyphen keeps the hyphen
+        assertEquals("Solve using Cyclic Redundancy Check. Dataword:1001, Divisor-1011.", questions.get(3).text());
+
+        // The inner list a. b. c. stays inside question 5c
+        ParsedQuestion fifthC = questions.get(6);
+        assertEquals(Integer.valueOf(6), fifthC.marks());
+        assertTrue(fifthC.text().startsWith("An ISP is granted the block"));
+        assertTrue(fifthC.text().contains("b. Find the range of addresses for each organization."));
+        assertFalse(fifthC.text().contains("L1,L2"));
     }
 }
