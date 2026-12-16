@@ -8,7 +8,8 @@
 <body>
 <div class="card wider">
     <h1>Extracted Questions</h1>
-    <p class="nav"><a th:href="@{/admin/analysis}">&larr; Back to extraction list</a></p>
+    <p class="nav"><a class="btn secondary" th:href="@{/admin/dashboard}">&larr; Back to dashboard</a>
+        <a class="btn secondary" th:href="@{/admin/analysis}">&larr; Back to extraction list</a></p>
 
     <p>
         <strong th:text="${paper.subject.subjectCode + ' - ' + paper.subject.subjectName}"></strong><br>
@@ -17,8 +18,8 @@
                       th:text="${paper.extractionStatus}"></span>
     </p>
     <p>
-        <a th:href="@{/papers/{id}/file(id=${paper.id})}" target="_blank" rel="noopener">Open PDF</a> |
-        <a th:href="@{/admin/analysis/{id}/raw(id=${paper.id})}" target="_blank" rel="noopener">Raw text</a>
+        <a class="btn" th:href="@{/papers/{id}/file(id=${paper.id})}" target="_blank" rel="noopener">Open PDF</a>
+        <a class="btn" th:href="@{/admin/analysis/{id}/raw(id=${paper.id})}" target="_blank" rel="noopener">Raw text</a>
     </p>
 
     <table>

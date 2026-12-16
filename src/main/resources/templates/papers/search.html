@@ -9,8 +9,8 @@
 <div class="card wider">
     <h1>Search Question Papers</h1>
     <p class="nav">
-        <a th:href="@{/home}">&larr; Dashboard</a>
-        <a th:href="@{/papers/upload}">Upload a paper</a>
+        <a class="btn secondary" th:href="@{/home}">&larr; Back to dashboard</a>
+        <a class="btn" th:href="@{/papers/upload}">Upload a paper</a>
     </p>
 
     <form th:action="@{/papers/search}" method="get">
@@ -66,8 +66,8 @@
                 <td th:text="${p.examYear}"></td>
                 <td th:text="${p.examSession}"></td>
                 <td>
-                    <a th:href="@{/papers/{id}/file(id=${p.id})}" target="_blank" rel="noopener">View</a> |
-                    <a th:href="@{/papers/{id}/file(id=${p.id},download=true)}">Download</a>
+                    <a class="btn small" th:href="@{/papers/{id}/file(id=${p.id})}" target="_blank" rel="noopener">View</a>
+                    <a class="btn secondary small" th:href="@{/papers/{id}/file(id=${p.id},download=true)}">Download</a>
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(papers)}">

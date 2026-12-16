@@ -10,13 +10,16 @@
     <h1>Student Dashboard</h1>
     <p>Welcome, <strong th:text="${fullName}">Student</strong>!</p>
 
-    <p><a th:href="@{/papers/search}">Search question papers</a></p>
-    <p><a th:href="@{/papers/upload}">Upload a question paper</a></p>
-    <p><a th:href="@{/papers/my}">My uploads</a></p>
+    <div class="menu">
+        <a class="btn" th:href="@{/papers/search}">Search question papers</a>
+        <a class="btn" th:href="@{/papers/upload}">Upload a question paper</a>
+        <a class="btn" th:href="@{/papers/my}">My uploads</a>
+    </div>
+
     <p>Important question analysis and study material search will appear here in later milestones.</p>
 
     <form th:action="@{/logout}" method="post">
-        <button type="submit">Logout</button>
+        <button type="submit" class="secondary">Logout</button>
     </form>
 </div>
 </body>

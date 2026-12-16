@@ -8,7 +8,7 @@
 <body>
 <div class="card wider">
     <h1>Question Extraction</h1>
-    <p class="nav"><a th:href="@{/admin/dashboard}">&larr; Dashboard</a></p>
+    <p class="nav"><a class="btn secondary" th:href="@{/admin/dashboard}">&larr; Back to dashboard</a></p>
 
     <p class="msg success" th:if="${success}" th:text="${success}"></p>
     <p class="msg error" th:if="${error}" th:text="${error}"></p>
@@ -39,9 +39,9 @@
                         <button type="submit" class="ok"
                                 th:text="${p.extractionStatus.name() == 'NOT_STARTED'} ? 'Extract' : 'Re-extract'">Extract</button>
                     </form>
-                    <a th:href="@{/admin/analysis/{id}(id=${p.id})}">View questions</a> |
-                    <a th:href="@{/admin/analysis/{id}/raw(id=${p.id})}" target="_blank" rel="noopener">Raw text</a> |
-                    <a th:href="@{/papers/{id}/file(id=${p.id})}" target="_blank" rel="noopener">PDF</a>
+                    <a class="btn small" th:href="@{/admin/analysis/{id}(id=${p.id})}">View questions</a>
+                    <a class="btn secondary small" th:href="@{/admin/analysis/{id}/raw(id=${p.id})}" target="_blank" rel="noopener">Raw text</a>
+                    <a class="btn secondary small" th:href="@{/papers/{id}/file(id=${p.id})}" target="_blank" rel="noopener">PDF</a>
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(papers)}">

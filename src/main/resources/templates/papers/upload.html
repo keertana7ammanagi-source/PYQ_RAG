@@ -9,8 +9,8 @@
 <div class="card wider">
     <h1>Upload Question Paper</h1>
     <p class="nav">
-        <a th:href="@{/home}">&larr; Dashboard</a>
-        <a th:href="@{/papers/my}">My uploads</a>
+        <a class="btn secondary" th:href="@{/home}">&larr; Back to dashboard</a>
+        <a class="btn" th:href="@{/papers/my}">My uploads</a>
     </p>
 
     <p class="msg error" th:if="${param.tooLarge}">The file is too large. The maximum size is 20 MB.</p>

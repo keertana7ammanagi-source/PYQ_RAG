@@ -10,16 +10,19 @@
     <h1>Admin Dashboard</h1>
     <p>Welcome, <strong th:text="${fullName}">Admin</strong>!</p>
 
-    <p><a th:href="@{/admin/papers}">Review uploaded papers</a></p>
-    <p><a th:href="@{/admin/analysis}">Question extraction</a></p>
-    <p><a th:href="@{/admin/subjects}">Manage Subjects</a></p>
-    <p><a th:href="@{/papers/search}">Search question papers</a></p>
-    <p><a th:href="@{/papers/upload}">Upload a question paper</a></p>
-    <p><a th:href="@{/papers/my}">My uploads</a></p>
+    <div class="menu">
+        <a class="btn" th:href="@{/admin/papers}">Review uploaded papers</a>
+        <a class="btn" th:href="@{/admin/analysis}">Question extraction</a>
+        <a class="btn" th:href="@{/admin/subjects}">Manage Subjects</a>
+        <a class="btn" th:href="@{/papers/search}">Search question papers</a>
+        <a class="btn" th:href="@{/papers/upload}">Upload a question paper</a>
+        <a class="btn" th:href="@{/papers/my}">My uploads</a>
+    </div>
+
     <p>Study material upload will appear here in a later milestone.</p>
 
     <form th:action="@{/logout}" method="post">
-        <button type="submit">Logout</button>
+        <button type="submit" class="secondary">Logout</button>
     </form>
 </div>
 </body>

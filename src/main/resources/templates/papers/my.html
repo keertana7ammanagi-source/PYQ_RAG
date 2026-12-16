@@ -9,8 +9,8 @@
 <div class="card wider">
     <h1>My Uploads</h1>
     <p class="nav">
-        <a th:href="@{/home}">&larr; Dashboard</a>
-        <a th:href="@{/papers/upload}">Upload another paper</a>
+        <a class="btn secondary" th:href="@{/home}">&larr; Back to dashboard</a>
+        <a class="btn" th:href="@{/papers/upload}">Upload another paper</a>
     </p>
 
     <p class="msg success" th:if="${success}" th:text="${success}"></p>
