@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Important Questions</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Important Questions and Topics</h1>
+    <p class="nav"><a class="btn secondary" th:href="@{/home}">&larr; Back to dashboard</a></p>
+
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+
+    <p><small>These results show what appeared often in past papers. They do not predict future exam
+        questions. Questions are matched by their wording, so two questions that mean the same thing in
+        different words may not be grouped.</small></p>
+
+    <form th:action="@{/insights}" method="get">
+        <div class="inline">
+            <div>
+                <label for="f_scheme">Scheme</label>
+                <select id="f_scheme" name="schemeId">
+                    <option value="">All</option>
+                    <option th:each="s : ${schemes}" th:value="${s.id}" th:text="${s.name}"
+                            th:selected="${s.id == selSchemeId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_branch">Branch</label>
+                <select id="f_branch" name="branchId">
+                    <option value="">All</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.code}"
+                            th:selected="${b.id == selBranchId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_sem">Semester</label>
+                <select id="f_sem" name="semesterId">
+                    <option value="">All</option>
+                    <option th:each="sem : ${semesters}" th:value="${sem.id}" th:text="${sem.semesterNumber}"
+                            th:selected="${sem.id == selSemesterId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_subject">Subject</label>
+                <select id="f_subject" name="subjectId">
+                    <option value="">All subjects (overview)</option>
+                    <option th:each="s : ${subjects}" th:value="${s.id}"
+                            th:text="${s.subjectCode + ' - ' + s.subjectName + ' (' + s.scheme.name + ' / ' + s.branch.code + ' / Sem ' + s.semester.semesterNumber + ')'}"
+                            th:selected="${s.id == selSubjectId}"></option>
+                </select>
+            </div>
+        </div>
+        <button type="submit">Show</button>
+    </form>
+    <p><small>Tip: choose a scheme, branch and semester, press Show, then pick a subject and press Show again.</small></p>
+
+    <!-- ===== ONE SUBJECT ===== -->
+    <div th:if="${analysis != null}">
+        <h2 th:text="${analysis.subject.subjectCode + ' - ' + analysis.subject.subjectName}"></h2>
+
+        <p>
+            Based on <strong th:text="${analysis.papers.size()}">0</strong> paper(s):
+            <span th:each="p, st : ${analysis.papers}"
+                  th:text="${p.examYear + ' ' + p.examSession + (st.last ? '' : ', ')}"></span>
+        </p>
+
+        <p class="msg error" th:if="${analysis.papers.size() lt 2}">
+            Repeated questions need at least 2 different papers of this subject. More papers will
+            appear here once the admin adds them.
+        </p>
+
+        <div class="chart-grid">
+            <div th:if="${!topicChart.empty}">
+                <h3>Most frequent topics</h3>
+                <div class="chart-box">
+                    <canvas class="js-chart"
+                            th:data-labels="${topicChart.labelsText}"
+                            th:data-values="${topicChart.valuesText}"
+                            data-horizontal="true" data-label="Papers" data-axis="Number of papers"></canvas>
+                </div>
+            </div>
+            <div th:if="${!questionChart.empty}">
+                <h3>Most repeated questions</h3>
+                <div class="chart-box">
+                    <canvas class="js-chart"
+                            th:data-labels="${questionChart.labelsText}"
+                            th:data-values="${questionChart.valuesText}"
+                            data-horizontal="true" data-label="Papers" data-axis="Number of papers"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <h2>Frequently repeated questions</h2>
+        <table th:if="${!analysis.repeatedGroups.isEmpty()}">
+            <thead>
+                <tr><th>#</th><th>Appeared in</th><th>Papers</th><th>Question</th><th>Marks</th><th>Module</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="g, stat : ${analysis.repeatedGroups}">
+                    <td th:text="${stat.count}"></td>
+                    <td th:text="${g.paperCount + ' of ' + analysis.papers.size()}"></td>
+                    <td th:text="${#strings.listJoin(g.paperLabels, ', ')}"></td>
+                    <td>
+                        <span th:text="${g.representative.text}"></span>
+                        <details>
+                            <summary th:text="${'All ' + g.members.size() + ' similar question(s)'}"></summary>
+                            <ul>
+                                <li th:each="m : ${g.members}">
+                                    <a th:href="@{/papers/{id}/file(id=${m.paperId})}" target="_blank" rel="noopener"
+                                       th:text="${m.paperLabel + ' - Q' + m.label}"></a>
+                                    <span th:text="${': ' + m.text}"></span>
+                                </li>
+                            </ul>
+                        </details>
+                    </td>
+                    <td th:text="${g.representative.marks ?: '-'}"></td>
+                    <td th:text="${g.representative.module ?: '-'}"></td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${analysis.repeatedGroups.isEmpty()}">No repeated questions found yet.</p>
+
+        <h2>Important topics</h2>
+        <table th:if="${!analysis.topics.isEmpty()}">
+            <thead><tr><th>Topic</th><th>Appeared in</th></tr></thead>
+            <tbody>
+                <tr th:each="t : ${analysis.topics}">
+                    <td th:text="${t.term}"></td>
+                    <td th:text="${t.paperCount + ' of ' + analysis.papers.size()}"></td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${analysis.topics.isEmpty()}">No topics to show yet.</p>
+    </div>
+
+    <!-- ===== OVERVIEW (no subject chosen) ===== -->
+    <div th:if="${analysis == null}">
+        <h2>Overview</h2>
+
+        <p th:if="${#lists.isEmpty(rows)}">
+            No analysed papers yet for these filters. A subject appears here once its papers are approved
+            and processed by the admin.
+        </p>
+
+        <div class="chart-grid" th:if="${!#lists.isEmpty(rows)}">
+            <div>
+                <h3>Repeated questions per subject</h3>
+                <div class="chart-box">
+                    <canvas class="js-chart"
+                            th:data-labels="${subjectChart.labelsText}"
+                            th:data-values="${subjectChart.valuesText}"
+                            data-horizontal="true" data-label="Repeated questions"
+                            data-axis="Questions that appeared in 2 or more papers"></canvas>
+                </div>
+            </div>
+            <div th:if="${semesterChart.labels.size() gt 1}">
+                <h3>Repeated questions per semester</h3>
+                <div class="chart-box">
+                    <canvas class="js-chart"
+                            th:data-labels="${semesterChart.labelsText}"
+                            th:data-values="${semesterChart.valuesText}"
+                            data-label="Repeated questions"
+                            data-axis="Questions that appeared in 2 or more papers"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <table th:if="${!#lists.isEmpty(rows)}">
+            <thead>
+                <tr>
+                    <th>Subject</th><th>Scheme / Branch / Sem</th><th>Papers</th><th>Questions</th>
+                    <th>Repeated</th><th>Top topics</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.subject.subjectCode + ' - ' + r.subject.subjectName}"></td>
+                    <td th:text="${r.subject.scheme.name + ' / ' + r.subject.branch.code + ' / Sem ' + r.subject.semester.semesterNumber}"></td>
+                    <td th:text="${r.papers}"></td>
+                    <td th:text="${r.questions}"></td>
+                    <td th:text="${r.repeatedGroups}"></td>
+                    <td th:text="${r.topTopics}"></td>
+                    <td><a class="btn small" th:href="@{/insights(subjectId=${r.subject.id})}">View</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script th:src="@{/js/chart.umd.js}"></script>
+<script th:src="@{/js/charts.js}"></script>
+</body>
+</html>

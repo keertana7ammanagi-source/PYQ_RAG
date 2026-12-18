@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Study Materials</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Study Materials</h1>
+    <p class="nav"><a class="btn secondary" th:href="@{/home}">&larr; Back to dashboard</a></p>
+
+    <form th:action="@{/materials}" method="get">
+        <div class="inline">
+            <div>
+                <label for="f_scheme">Scheme</label>
+                <select id="f_scheme" name="schemeId">
+                    <option value="">All</option>
+                    <option th:each="s : ${schemes}" th:value="${s.id}" th:text="${s.name}"
+                            th:selected="${s.id == selSchemeId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_branch">Branch</label>
+                <select id="f_branch" name="branchId">
+                    <option value="">All</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.code}"
+                            th:selected="${b.id == selBranchId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_sem">Semester</label>
+                <select id="f_sem" name="semesterId">
+                    <option value="">All</option>
+                    <option th:each="sem : ${semesters}" th:value="${sem.id}" th:text="${sem.semesterNumber}"
+                            th:selected="${sem.id == selSemesterId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_code">Subject code</label>
+                <input type="text" id="f_code" name="subjectCode" th:value="${selSubjectCode}" placeholder="e.g. BCS502">
+            </div>
+            <div>
+                <label for="f_module">Module</label>
+                <select id="f_module" name="moduleNumber">
+                    <option value="">All</option>
+                    <option th:each="n : ${#numbers.sequence(1, 5)}" th:value="${n}" th:text="${'Module ' + n}"
+                            th:selected="${n == selModule}"></option>
+                </select>
+            </div>
+        </div>
+        <button type="submit">Search</button>
+    </form>
+    <p><small>Material that covers the whole subject (such as a syllabus) is always shown, even when you pick a module.</small></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th><th>Type</th><th>Subject</th><th>Scheme / Branch / Sem</th>
+                <th>Module</th><th>Pages</th><th>Open</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="m : ${materials}">
+                <td th:text="${m.title}"></td>
+                <td th:text="${m.materialType.label}"></td>
+                <td th:text="${m.subject.subjectCode + ' - ' + m.subject.subjectName}"></td>
+                <td th:text="${m.subject.scheme.name + ' / ' + m.subject.branch.code + ' / Sem ' + m.subject.semester.semesterNumber}"></td>
+                <td th:text="${m.moduleNumber != null} ? ${m.moduleNumber} : 'Whole subject'"></td>
+                <td th:text="${m.pageCount}"></td>
+                <td class="actions">
+                    <a class="btn small" th:href="@{/materials/{id}/file(id=${m.id})}" target="_blank" rel="noopener">View</a>
+                    <a class="btn small secondary" th:href="@{/materials/{id}/file(id=${m.id},download=true)}">Download</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(materials)}">
+                <td colspan="7">No study material found.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

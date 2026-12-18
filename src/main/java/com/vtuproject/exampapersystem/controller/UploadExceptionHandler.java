@@ -1,5 +1,6 @@
 package com.vtuproject.exampapersystem.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -8,7 +9,10 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 public class UploadExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public String handleTooLarge() {
+    public String handleTooLarge(HttpServletRequest request) {
+        if (request.getRequestURI().startsWith("/admin/materials")) {
+            return "redirect:/admin/materials?tooLarge";
+        }
         return "redirect:/papers/upload?tooLarge";
     }
 }
