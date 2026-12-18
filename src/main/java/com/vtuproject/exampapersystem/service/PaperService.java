@@ -7,6 +7,7 @@ import com.vtuproject.exampapersystem.model.Role;
 import com.vtuproject.exampapersystem.model.Subject;
 import com.vtuproject.exampapersystem.model.User;
 import com.vtuproject.exampapersystem.repository.QuestionPaperRepository;
+import com.vtuproject.exampapersystem.util.FileHasher;
 import com.vtuproject.exampapersystem.util.SubjectCodeValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,6 +48,8 @@ public class PaperService {
         String fileError = checkPdf(form.getFile());
         if (fileError != null) {
             errors.put("file", fileError);
+        } else if (isDuplicateFile(form.getFile())) {
+            errors.put("file", "This exact file has already been uploaded");
         }
 
         // 2. Exam year
@@ -85,6 +88,11 @@ public class PaperService {
                 .findSubject(code, form.getSchemeId(), form.getBranchId(), form.getSemesterId())
                 .orElseThrow(() -> new IllegalStateException("Subject not found"));
 
+        String hash;
+        try (InputStream in = form.getFile().getInputStream()) {
+            hash = FileHasher.sha256(in);
+        }
+
         FileStorageService.StoredFile stored = fileStorageService.storeQuestionPaper(form.getFile());
         try {
             QuestionPaper paper = new QuestionPaper();
@@ -92,6 +100,7 @@ public class PaperService {
             paper.setStoredFilename(stored.storedFilename());
             paper.setFilePath(stored.filePath());
             paper.setFileSize(form.getFile().getSize());
+            paper.setFileHash(hash);
             paper.setSubject(subject);
             paper.setExamYear(form.getExamYear());
             paper.setExamSession(form.getExamSession());
@@ -109,6 +118,43 @@ public class PaperService {
 
     public List<QuestionPaper> findUploadsOf(Long userId) {
         return paperRepository.findByUploadedByIdOrderByUploadedAtDesc(userId);
+    }
+
+    public List<QuestionPaper> searchApproved(Long schemeId, Long branchId, Long semesterId,
+                                              String subjectCode, Integer examYear) {
+        String code = (subjectCode == null || subjectCode.isBlank())
+                ? null : subjectCode.trim().toUpperCase();
+        return paperRepository.search(ApprovalStatus.APPROVED, schemeId, branchId, semesterId, code, examYear);
+    }
+
+    public List<QuestionPaper> findByStatus(ApprovalStatus status) {
+        return paperRepository.findByApprovalStatusOrderByUploadedAtDesc(status);
+    }
+
+    /** Returns false if no paper has this id. */
+    public boolean changeStatus(Long id, ApprovalStatus newStatus) {
+        Optional<QuestionPaper> paperOpt = paperRepository.findById(id);
+        if (paperOpt.isEmpty()) {
+            return false;
+        }
+        QuestionPaper paper = paperOpt.get();
+        paper.setApprovalStatus(newStatus);
+        paperRepository.save(paper);
+        return true;
+    }
+
+    /** The access rule: everyone sees APPROVED papers; only admins see the rest. */
+    public Optional<QuestionPaper> findVisibleTo(Long id, boolean isAdmin) {
+        return paperRepository.findById(id)
+                .filter(p -> isAdmin || p.getApprovalStatus() == ApprovalStatus.APPROVED);
+    }
+
+    private boolean isDuplicateFile(MultipartFile file) {
+        try (InputStream in = file.getInputStream()) {
+            return paperRepository.existsByFileHash(FileHasher.sha256(in));
+        } catch (IOException e) {
+            return false;   // checkPdf already reports unreadable files
+        }
     }
 
     private String checkPdf(MultipartFile file) {
@@ -142,33 +188,5 @@ public class PaperService {
         String cleaned = name.replace("\\", "/");
         cleaned = cleaned.substring(cleaned.lastIndexOf('/') + 1);
         return cleaned.length() > 255 ? cleaned.substring(cleaned.length() - 255) : cleaned;
-    }
-        public List<QuestionPaper> searchApproved(Long schemeId, Long branchId, Long semesterId,
-                                              String subjectCode, Integer examYear) {
-        String code = (subjectCode == null || subjectCode.isBlank())
-                ? null : subjectCode.trim().toUpperCase();
-        return paperRepository.search(ApprovalStatus.APPROVED, schemeId, branchId, semesterId, code, examYear);
-    }
-
-    public List<QuestionPaper> findByStatus(ApprovalStatus status) {
-        return paperRepository.findByApprovalStatusOrderByUploadedAtDesc(status);
-    }
-
-    /** Returns false if no paper has this id. */
-    public boolean changeStatus(Long id, ApprovalStatus newStatus) {
-        Optional<QuestionPaper> paperOpt = paperRepository.findById(id);
-        if (paperOpt.isEmpty()) {
-            return false;
-        }
-        QuestionPaper paper = paperOpt.get();
-        paper.setApprovalStatus(newStatus);
-        paperRepository.save(paper);
-        return true;
-    }
-
-    /** The access rule: everyone sees APPROVED papers; only admins see the rest. */
-    public Optional<QuestionPaper> findVisibleTo(Long id, boolean isAdmin) {
-        return paperRepository.findById(id)
-                .filter(p -> isAdmin || p.getApprovalStatus() == ApprovalStatus.APPROVED);
     }
 }

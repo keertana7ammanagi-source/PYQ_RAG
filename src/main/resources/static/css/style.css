@@ -63,3 +63,7 @@ small { color: var(--olive); }
 .badge.approved, .badge.done { background: #dde5b6; color: var(--dark); }
 .badge.pending, .badge.no_questions, .badge.needs_ocr { background: #fff3cd; color: #7a5f00; }
 .badge.rejected, .badge.failed { background: #fde8e8; color: #a12020; }
+.bar { background: var(--line); border-radius: 4px; width: 160px; height: 10px; }
+.bar-fill { background: var(--olive); height: 10px; border-radius: 4px; }
+details { margin-top: 6px; }
+summary { cursor: pointer; color: var(--olive); font-weight: bold; }

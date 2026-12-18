@@ -2,6 +2,7 @@ package com.vtuproject.exampapersystem.repository;
 
 import com.vtuproject.exampapersystem.model.ApprovalStatus;
 import com.vtuproject.exampapersystem.model.QuestionPaper;
+import com.vtuproject.exampapersystem.model.Subject;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,6 +14,15 @@ public interface QuestionPaperRepository extends JpaRepository<QuestionPaper, Lo
     List<QuestionPaper> findByUploadedByIdOrderByUploadedAtDesc(Long userId);
 
     List<QuestionPaper> findByApprovalStatusOrderByUploadedAtDesc(ApprovalStatus status);
+
+    boolean existsByFileHash(String fileHash);
+
+    List<QuestionPaper> findByFileHashIsNull();
+
+    List<QuestionPaper> findBySubjectIdAndApprovalStatus(Long subjectId, ApprovalStatus status);
+
+    @Query("SELECT DISTINCT p.subject FROM QuestionPaper p WHERE p.approvalStatus = :status")
+    List<Subject> findSubjectsWithPapers(@Param("status") ApprovalStatus status);
 
     @Query("SELECT p FROM QuestionPaper p "
          + "WHERE p.approvalStatus = :status "

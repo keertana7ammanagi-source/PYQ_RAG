@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Important Questions</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Historically Frequent Questions</h1>
+    <p class="nav"><a class="btn secondary" th:href="@{/admin/dashboard}">&larr; Back to dashboard</a></p>
+
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+
+    <p><small>These results show what appeared often in past papers. They are not a prediction of future
+        exam questions. Questions are matched by wording, so two questions with very different words
+        but the same meaning may not be grouped.</small></p>
+
+    <form th:action="@{/admin/insights}" method="get">
+        <div class="inline">
+            <div>
+                <label for="subjectId">Subject (only subjects with approved papers)</label>
+                <select id="subjectId" name="subjectId">
+                    <option value="">-- select --</option>
+                    <option th:each="s : ${subjects}" th:value="${s.id}"
+                            th:text="${s.subjectCode + ' - ' + s.subjectName + ' (' + s.scheme.name + ' / ' + s.branch.code + ' / Sem ' + s.semester.semesterNumber + ')'}"
+                            th:selected="${s.id == selSubjectId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="threshold">Similarity threshold (0.30 to 0.95)</label>
+                <input type="number" id="threshold" name="threshold" step="0.05" min="0.3" max="0.95"
+                       th:value="${threshold}">
+                <small>Lower groups more questions together. Higher groups only near-identical wording.</small>
+            </div>
+        </div>
+        <button type="submit">Analyse</button>
+    </form>
+
+    <div th:if="${analysis}">
+        <h2 th:text="${analysis.subject.subjectCode + ' - ' + analysis.subject.subjectName}"></h2>
+
+        <p>
+            Analysed <strong th:text="${analysis.papers.size()}">0</strong> paper(s) with
+            <strong th:text="${analysis.questionCount}">0</strong> questions:
+            <span th:each="p, st : ${analysis.papers}"
+                  th:text="${p.examYear + ' ' + p.examSession + (st.last ? '' : ', ')}"></span>
+        </p>
+
+        <p class="msg success" th:if="${analysis.duplicatesIgnored > 0}"
+           th:text="${analysis.duplicatesIgnored + ' duplicate file(s) were ignored, so the same paper is not counted twice.'}"></p>
+
+        <p class="msg error" th:if="${!analysis.skippedPapers.isEmpty()}">
+            <span th:text="${analysis.skippedPapers.size()}"></span> approved paper(s) were skipped because their
+            questions are not extracted yet. Use <a th:href="@{/admin/analysis}">Question extraction</a> first.
+        </p>
+
+        <p class="msg error" th:if="${analysis.papers.size() < 2}">
+            Finding repeated questions needs at least 2 different papers of this subject.
+        </p>
+
+        <h2>Frequently repeated questions</h2>
+        <table th:if="${!analysis.repeatedGroups.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>#</th><th>Appeared in</th><th>Papers</th><th>Question</th><th>Marks</th><th>Module</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="g, stat : ${analysis.repeatedGroups}">
+                    <td th:text="${stat.count}"></td>
+                    <td th:text="${g.paperCount + ' of ' + analysis.papers.size()}"></td>
+                    <td th:text="${#strings.listJoin(g.paperLabels, ', ')}"></td>
+                    <td>
+                        <span th:text="${g.representative.text}"></span>
+                        <details>
+                            <summary th:text="${'All ' + g.members.size() + ' similar question(s)'}"></summary>
+                            <ul>
+                                <li th:each="m : ${g.members}"
+                                    th:text="${m.paperLabel + ' - Q' + m.label + ': ' + m.text}"></li>
+                            </ul>
+                        </details>
+                    </td>
+                    <td th:text="${g.representative.marks ?: '-'}"></td>
+                    <td th:text="${g.representative.module ?: '-'}"></td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${analysis.repeatedGroups.isEmpty() and analysis.papers.size() >= 2}">
+            No question repeated at this threshold. Try a lower threshold.
+        </p>
+
+        <h2>Important topics</h2>
+        <table th:if="${!analysis.topics.isEmpty()}">
+            <thead><tr><th>Topic</th><th>Appeared in</th><th></th></tr></thead>
+            <tbody>
+                <tr th:each="t : ${analysis.topics}">
+                    <td th:text="${t.term}"></td>
+                    <td th:text="${t.paperCount + ' of ' + analysis.papers.size()}"></td>
+                    <td>
+                        <div class="bar">
+                            <div class="bar-fill"
+                                 th:style="${'width:' + (t.paperCount * 100 / analysis.papers.size()) + '%'}"></div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${analysis.topics.isEmpty()}">No topics to show yet.</p>
+
+        <details th:if="${!analysis.singleGroups.isEmpty()}">
+            <summary th:text="${'Questions that appeared in only one paper (' + analysis.singleGroups.size() + ')'}"></summary>
+            <ul>
+                <li th:each="g : ${analysis.singleGroups}"
+                    th:text="${g.representative.paperLabel + ' - Q' + g.representative.label + ': ' + g.representative.text}"></li>
+            </ul>
+        </details>
+    </div>
+</div>
+</body>
+</html>

@@ -9,7 +9,8 @@ import java.time.LocalDateTime;
     name = "question_papers",
     indexes = {
         @Index(name = "idx_paper_subject", columnList = "subject_id"),
-        @Index(name = "idx_paper_status", columnList = "approval_status")
+        @Index(name = "idx_paper_status", columnList = "approval_status"),
+        @Index(name = "idx_paper_hash", columnList = "file_hash")
     }
 )
 public class QuestionPaper {
@@ -58,6 +59,10 @@ public class QuestionPaper {
     @Column(length = 20)
     private ExtractionStatus extractionStatus;
 
+    // Added in Milestone 6: SHA-256 fingerprint of the PDF, used to detect duplicate uploads
+    @Column(length = 64)
+    private String fileHash;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -98,4 +103,7 @@ public class QuestionPaper {
     public void setExtractionStatus(ExtractionStatus extractionStatus) {
         this.extractionStatus = extractionStatus;
     }
+    
+    public String getFileHash() { return fileHash; }
+    public void setFileHash(String fileHash) { this.fileHash = fileHash; }
 }
