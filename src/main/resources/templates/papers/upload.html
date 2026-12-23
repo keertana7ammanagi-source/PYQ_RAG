@@ -70,11 +70,12 @@
         </div>
 
         <label for="file">Question paper (PDF, max 20 MB)</label>
-        <input type="file" id="file" name="file" accept="application/pdf,.pdf">
+        <input type="file" id="file" name="file" accept="application/pdf,.pdf" data-max-mb="20">
         <p class="field-error" th:if="${#fields.hasErrors('file')}" th:errors="*{file}"></p>
 
         <button type="submit">Upload</button>
     </form>
 </div>
+<script th:src="@{/js/upload-check.js}"></script>
 </body>
 </html>

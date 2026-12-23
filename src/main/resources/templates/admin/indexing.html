@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Process Study Material</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Process Study Material</h1>
+    <p class="nav"><a class="btn secondary" th:href="@{/admin/dashboard}">&larr; Back to dashboard</a></p>
+
+    <p class="msg success" th:if="${success}" th:text="${success}"></p>
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+
+    <!-- Is the Python service running? -->
+    <p class="msg success" th:if="${health.up}"
+       th:text="${'Embedding service is running. Model: ' + health.model + ' (' + health.dimension + ' numbers per embedding, reads up to ' + health.maxSeqLength + ' word pieces).'}"></p>
+    <div class="msg error" th:if="${!health.up}">
+        <strong>The embedding service is not running.</strong>
+        <span th:text="${health.message}"></span><br>
+        Open a second terminal and run:
+        <code>cd embedding-service</code>, then <code>.\venv\Scripts\Activate.ps1</code>, then
+        <code>uvicorn app:app --host 127.0.0.1 --port 8000</code>
+    </div>
+    <p class="msg error" th:if="${chunkTooLong}">
+        Your chunk size (<span th:text="${chunkWords}"></span> words) is longer than the model reads, so the
+        end of each chunk would be ignored. Lower <code>app.chunk.words</code> in application.properties.
+    </p>
+
+    <p>
+        Processing reads the PDF text, splits it into chunks of about <strong th:text="${chunkWords}">150</strong>
+        words (overlapping by <span th:text="${overlapWords}">30</span>), and saves an embedding for each chunk.
+        A long document can take from a few seconds to a couple of minutes, so please wait for the page to reload.
+    </p>
+
+    <form th:action="@{/admin/indexing/process-all}" method="post">
+        <button type="submit">Process all materials not yet processed</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th><th>Subject</th><th>Pages</th><th>Status</th><th>Chunks</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="m : ${materials}">
+                <td th:text="${m.title}"></td>
+                <td th:text="${m.subject.subjectCode + ' - ' + m.subject.subjectName}"></td>
+                <td th:text="${m.pageCount}"></td>
+                <td><span th:class="${'badge ' + m.processingStatus.name().toLowerCase()}"
+                          th:text="${m.processingStatus}"></span></td>
+                <td th:text="${counts[m.id] ?: 0}"></td>
+                <td class="actions">
+                    <form th:action="@{/admin/indexing/{id}/process(id=${m.id})}" method="post">
+                        <button type="submit" class="ok"
+                                th:text="${m.processingStatus.name() == 'NOT_STARTED'} ? 'Process' : 'Re-process'">Process</button>
+                    </form>
+                    <a th:href="@{/admin/indexing/{id}(id=${m.id})}">View chunks</a> |
+                    <a th:href="@{/materials/{id}/file(id=${m.id})}" target="_blank" rel="noopener">PDF</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(materials)}">
+                <td colspan="6">No study material uploaded yet.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

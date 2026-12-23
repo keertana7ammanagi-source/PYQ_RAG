@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chunks</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Chunks</h1>
+    <p class="nav"><a class="btn secondary" th:href="@{/admin/indexing}">&larr; Back to processing list</a></p>
+
+    <p>
+        <strong th:text="${material.title}"></strong><br>
+        <span th:text="${material.subject.subjectCode + ' - ' + material.subject.subjectName}"></span><br>
+        Status: <span th:class="${'badge ' + material.processingStatus.name().toLowerCase()}"
+                      th:text="${material.processingStatus}"></span>
+        &nbsp;<a th:href="@{/materials/{id}/file(id=${material.id})}" target="_blank" rel="noopener">Open PDF</a>
+    </p>
+    <p><small>Check that the page numbers match the PDF and that the text reads sensibly.</small></p>
+
+    <table>
+        <thead>
+            <tr><th>#</th><th>Pages</th><th>Words</th><th>Text</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="c : ${chunks}">
+                <td th:text="${c.chunkIndex + 1}"></td>
+                <td th:text="${c.pageStart == c.pageEnd ? c.pageStart : c.pageStart + '-' + c.pageEnd}"></td>
+                <td th:text="${c.wordCount}"></td>
+                <td>
+                    <details>
+                        <summary th:text="${#strings.abbreviate(c.chunkText, 160)}"></summary>
+                        <p th:text="${c.chunkText}"></p>
+                    </details>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(chunks)}">
+                <td colspan="4">No chunks saved for this material.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

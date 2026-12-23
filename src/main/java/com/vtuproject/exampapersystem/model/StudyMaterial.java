@@ -58,6 +58,11 @@ public class StudyMaterial {
     @Column(nullable = false)
     private LocalDateTime uploadedAt;
 
+    // Added in Milestone 9. Empty (null) in the database means "not processed yet".
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private ProcessingStatus processingStatus;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -96,4 +101,12 @@ public class StudyMaterial {
 
     public LocalDateTime getUploadedAt() { return uploadedAt; }
     public void setUploadedAt(LocalDateTime uploadedAt) { this.uploadedAt = uploadedAt; }
+
+    public ProcessingStatus getProcessingStatus() {
+        return processingStatus == null ? ProcessingStatus.NOT_STARTED : processingStatus;
+    }
+
+    public void setProcessingStatus(ProcessingStatus processingStatus) {
+        this.processingStatus = processingStatus;
+    }
 }

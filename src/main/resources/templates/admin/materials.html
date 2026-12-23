@@ -79,7 +79,7 @@
         <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
 
         <label for="file">PDF file (max 20 MB)</label>
-        <input type="file" id="file" name="file" accept="application/pdf,.pdf">
+        <input type="file" id="file" name="file" accept="application/pdf,.pdf" data-max-mb="20">
         <p class="field-error" th:if="${#fields.hasErrors('file')}" th:errors="*{file}"></p>
 
         <label class="check">
@@ -128,5 +128,6 @@
         </tbody>
     </table>
 </div>
+<script th:src="@{/js/upload-check.js}"></script>
 </body>
 </html>
