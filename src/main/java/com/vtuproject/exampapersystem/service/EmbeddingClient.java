@@ -20,10 +20,15 @@ public class EmbeddingClient {
     // What we send to Python and what comes back (names match the JSON keys)
     public record BatchRequest(List<String> texts) { }
     public record BatchResponse(String model, List<List<Double>> embeddings) { }
+    public record EmbedRequest(String text) { }
+    public record EmbedResponse(String model, List<Double> embedding) { }
     public record HealthResponse(String status, String model, int dimension, int maxSeqLength) { }
 
     /** The embeddings of all texts, in the same order, plus the name of the model that made them. */
     public record EmbeddingBatch(String model, List<float[]> vectors) { }
+
+    /** The embedding of one text, plus the name of the model that made it. */
+    public record EmbeddingResult(String model, float[] vector) { }
 
     /** Used by the admin page to show whether the Python service is running. */
     public static class Health {
@@ -109,5 +114,26 @@ public class EmbeddingClient {
             }
         }
         return new EmbeddingBatch(model, vectors);
+    }
+
+    /** The embedding of a single text, such as a student's question. */
+    public EmbeddingResult embedOne(String text) {
+        EmbedResponse response;
+        try {
+            response = restClient.post()
+                    .uri("/embed")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new EmbedRequest(text))
+                    .retrieve()
+                    .body(EmbedResponse.class);
+        } catch (RestClientException e) {
+            throw new EmbeddingServiceException(
+                    "The embedding service could not be used (is it running at " + baseUrl + "?).", e);
+        }
+
+        if (response == null || response.embedding() == null || response.embedding().isEmpty()) {
+            throw new EmbeddingServiceException("The embedding service gave an unexpected answer.");
+        }
+        return new EmbeddingResult(response.model(), EmbeddingCodec.toFloats(response.embedding()));
     }
 }

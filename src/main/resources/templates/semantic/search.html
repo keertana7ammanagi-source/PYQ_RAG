@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Search Study Material</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Search Study Material</h1>
+    <p class="nav"><a class="btn secondary" th:href="@{/home}">&larr; Back to dashboard</a></p>
+
+    <p><small>Type a question and the system finds the passages in the uploaded notes and syllabus that are
+        closest in meaning. It does not write answers: it only shows existing material, with the page it
+        came from. If nothing relevant is found, it says so.</small></p>
+
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+    <p class="msg error" th:if="${#lists.isEmpty(subjects)}">
+        No study material is ready for searching yet. The admin needs to upload and process it first.
+    </p>
+
+    <form th:action="@{/study-search}" method="get" th:if="${!#lists.isEmpty(subjects)}">
+        <div class="inline">
+            <div>
+                <label for="f_scheme">Scheme</label>
+                <select id="f_scheme" name="schemeId">
+                    <option value="">All</option>
+                    <option th:each="s : ${schemes}" th:value="${s.id}" th:text="${s.name}"
+                            th:selected="${s.id == selSchemeId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_branch">Branch</label>
+                <select id="f_branch" name="branchId">
+                    <option value="">All</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.code}"
+                            th:selected="${b.id == selBranchId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_semester">Semester</label>
+                <select id="f_semester" name="semesterId">
+                    <option value="">All</option>
+                    <option th:each="sem : ${semesters}" th:value="${sem.id}" th:text="${sem.semesterNumber}"
+                            th:selected="${sem.id == selSemesterId}"></option>
+                </select>
+            </div>
+        </div>
+
+        <div class="inline">
+            <div>
+                <label for="f_subject">Subject</label>
+                <select id="f_subject" name="subjectId">
+                    <option value="">-- select --</option>
+                    <option th:each="s : ${subjects}" th:value="${s.id}"
+                            th:text="${s.subjectCode + ' - ' + s.subjectName + ' (' + s.scheme.name + ' / ' + s.branch.code + ' / Sem ' + s.semester.semesterNumber + ')'}"
+                            th:attr="data-scheme=${s.scheme.id},data-branch=${s.branch.id},data-semester=${s.semester.id}"
+                            th:selected="${s.id == selSubjectId}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="f_module">Module (optional)</label>
+                <select id="f_module" name="moduleNumber">
+                    <option value="">Whole subject</option>
+                    <option th:each="n : ${#numbers.sequence(1, 5)}" th:value="${n}" th:text="${'Module ' + n}"
+                            th:selected="${n == selModule}"></option>
+                </select>
+            </div>
+        </div>
+
+        <label for="f_question">Your question</label>
+        <textarea id="f_question" name="q" rows="3" maxlength="500" required
+                  placeholder="e.g. Explain the advantages of normalization in DBMS"
+                  th:text="${query}"></textarea>
+
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- ===== RESULTS ===== -->
+    <div th:if="${outcome != null}">
+        <h2>Results</h2>
+        <p>
+            <strong th:text="${outcome.subject.subjectCode + ' - ' + outcome.subject.subjectName}"></strong>
+            |
+            <span th:text="${outcome.moduleNumber != null ? 'Module ' + outcome.moduleNumber : 'Whole subject'}"></span>
+            <br><small>Your question: <span th:text="${outcome.query}"></span></small>
+        </p>
+
+        <p class="msg error" th:if="${outcome.candidateCount == 0}">
+            There is no processed study material for this subject (or this module) yet, so nothing could be searched.
+        </p>
+
+        <p class="msg error" th:if="${outcome.candidateCount gt 0 and outcome.hits.isEmpty()}">
+            No relevant content was found in the uploaded study material for this question.
+            The closest passage scored <strong th:text="${outcome.bestScoreText}"></strong>, which is below the
+            minimum of <span th:text="${outcome.minScoreText}"></span>.
+            Try different words, or search the whole subject.
+        </p>
+
+        <div class="hit" th:each="hit, stat : ${outcome.hits}">
+            <div class="hit-head">
+                <strong th:text="${'#' + stat.count + ' ' + hit.chunk.material.title}"></strong>
+                <span th:text="${hit.chunk.material.materialType.label + ' | ' + hit.pageLabel + (hit.chunk.material.moduleNumber != null ? ' | Module ' + hit.chunk.material.moduleNumber : '')}"></span>
+            </div>
+            <div class="score-line">
+                <span>Similarity <strong th:text="${hit.scoreText}">0.00</strong></span>
+                <div class="bar"><div class="bar-fill" th:style="${'width:' + hit.scorePercent + '%'}"></div></div>
+            </div>
+            <p th:text="${hit.chunk.chunkText}"></p>
+            <a class="btn small" th:href="${hit.pdfUrl}" target="_blank" rel="noopener"
+               th:text="${'Open ' + hit.pageLabel + ' in the PDF'}">Open</a>
+            <a class="btn small secondary" th:href="${hit.downloadUrl}">Download</a>
+        </div>
+    </div>
+
+    <!-- ===== RECENT SEARCHES (only yours) ===== -->
+    <h2 th:if="${!#lists.isEmpty(recent)}">Your recent searches</h2>
+    <table th:if="${!#lists.isEmpty(recent)}">
+        <thead>
+            <tr><th>When</th><th>Subject</th><th>Question</th><th>Results</th><th>Best score</th><th></th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="h : ${recent}">
+                <td th:text="${#temporals.format(h.searchedAt, 'dd MMM HH:mm')}"></td>
+                <td th:text="${h.subject.subjectCode}"></td>
+                <td th:text="${h.queryText}"></td>
+                <td th:text="${h.resultCount}"></td>
+                <td th:text="${h.topScore != null ? #numbers.formatDecimal(h.topScore, 1, 2) : '-'}"></td>
+                <td><a class="btn small"
+                       th:href="@{/study-search(subjectId=${h.subject.id},moduleNumber=${h.moduleNumber},q=${h.queryText})}">Run again</a></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script th:src="@{/js/study-search.js}"></script>
+</body>
+</html>

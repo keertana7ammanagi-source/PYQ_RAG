@@ -73,3 +73,10 @@ summary { cursor: pointer; color: var(--olive); font-weight: bold; }
 /* Checkbox with a sentence next to it */
 input[type="checkbox"] { width: auto; margin: 0 8px 0 0; }
 label.check { display: flex; align-items: center; margin-top: 18px; font-weight: normal; }
+/* Study material search */
+textarea { width: 100%; padding: 9px; box-sizing: border-box; border: 1px solid var(--line);
+           border-radius: 4px; font-family: inherit; font-size: inherit; }
+.hit { border: 1px solid var(--line); border-left: 4px solid var(--olive); border-radius: 6px;
+       padding: 12px 16px; margin: 14px 0; background: #fff; }
+.hit-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.score-line { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
