@@ -1,0 +1,4 @@
+# Copy this file to local.properties and fill in your own values.
+# local.properties is never committed to Git.
+DB_PASSWORD=
+ADMIN_PASSWORD=
