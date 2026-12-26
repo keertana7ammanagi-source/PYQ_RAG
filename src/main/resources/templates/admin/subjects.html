@@ -11,6 +11,7 @@
     <p class="nav"><a class="btn secondary" th:href="@{/admin/dashboard}">&larr; Back to dashboard</a></p>
 
     <p class="msg success" th:if="${success}" th:text="${success}"></p>
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
 
     <!-- ADD SUBJECT FORM -->
     <h2>Add a subject</h2>

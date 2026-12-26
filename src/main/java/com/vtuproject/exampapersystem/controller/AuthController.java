@@ -2,6 +2,7 @@ package com.vtuproject.exampapersystem.controller;
 
 import com.vtuproject.exampapersystem.dto.RegisterForm;
 import com.vtuproject.exampapersystem.service.UserService;
+import com.vtuproject.exampapersystem.util.PasswordRules;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,6 +34,13 @@ public class AuthController {
     @PostMapping("/register")
     public String registerUser(@Valid @ModelAttribute("registerForm") RegisterForm form,
                                BindingResult result) {
+
+        if (!result.hasFieldErrors("password")) {
+            String weakness = PasswordRules.check(form.getPassword());
+            if (weakness != null) {
+                result.rejectValue("password", "weak", weakness);
+            }
+        }
 
         if (!result.hasFieldErrors("password") && !result.hasFieldErrors("confirmPassword")
                 && !form.getPassword().equals(form.getConfirmPassword())) {

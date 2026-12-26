@@ -3,6 +3,7 @@ package com.vtuproject.exampapersystem.controller;
 import com.vtuproject.exampapersystem.dto.SubjectForm;
 import com.vtuproject.exampapersystem.service.AcademicService;
 import jakarta.validation.Valid;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -55,8 +56,13 @@ public class AdminSubjectController {
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        academicService.deleteSubject(id);
-        redirectAttributes.addFlashAttribute("success", "Subject deleted");
+        try {
+            academicService.deleteSubject(id);
+            redirectAttributes.addFlashAttribute("success", "Subject deleted");
+        } catch (DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("error",
+                    "This subject cannot be deleted because question papers, study material or searches still use it.");
+        }
         return "redirect:/admin/subjects";
     }
 
