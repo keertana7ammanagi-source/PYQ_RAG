@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Faculty Accounts</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="card wider">
+    <h1>Faculty Accounts</h1>
+    <p class="nav"><a class="btn secondary" th:href="@{/admin/dashboard}">&larr; Back to dashboard</a></p>
+
+    <p class="msg success" th:if="${success}" th:text="${success}"></p>
+
+    <h2>Create a faculty account</h2>
+    <p><small>Faculty accounts have full admin privileges: they can approve papers, manage subjects,
+        upload and process study material, and create other faculty accounts.
+        Give each person their own email and password.</small></p>
+
+    <form th:action="@{/admin/faculty}" th:object="${facultyForm}" method="post">
+        <div class="inline">
+            <div>
+                <label for="fullName">Full name</label>
+                <input type="text" id="fullName" th:field="*{fullName}">
+                <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+            </div>
+            <div>
+                <label for="email">Email</label>
+                <input type="email" id="email" th:field="*{email}" autocomplete="off">
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
+        </div>
+
+        <div class="inline">
+            <div>
+                <label for="password">Password</label>
+                <input type="password" id="password" th:field="*{password}" autocomplete="new-password">
+                <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </div>
+            <div>
+                <label for="confirmPassword">Confirm password</label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password">
+                <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+            </div>
+        </div>
+        <small>At least 8 characters, with a letter and a number.</small>
+
+        <button type="submit">Create account</button>
+    </form>
+
+    <h2>Accounts with admin access (<span th:text="${faculty.size()}">0</span>)</h2>
+    <table>
+        <thead>
+            <tr><th>Name</th><th>Email</th><th>Role</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="f : ${faculty}">
+                <td th:text="${f.fullName}"></td>
+                <td th:text="${f.email}"></td>
+                <td th:text="${f.role}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(faculty)}">
+                <td colspan="3">No accounts yet.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
